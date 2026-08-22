@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Analytics Dashboard — GlobeTrotter{% endblock %}
+
+{% block content %}
+<div class="space-y-8 max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
+                <i class="fa-solid fa-chart-line text-amber-400"></i> Admin Analytics & Overview
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Platform metric insights, top destinations, user engagement, and management controls.</p>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <a href="{% url 'dashboard_admin:user_management' %}" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-colors border border-slate-700 flex items-center gap-2">
+                <i class="fa-solid fa-users-gear text-amber-400"></i> Manage Users
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="glass-panel rounded-3xl p-6 border border-slate-800 space-y-2 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Registered</span>
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                    <i class="fa-solid fa-users text-lg"></i>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-white">{{ total_users }}</div>
+            <p class="text-[11px] text-emerald-400 font-semibold"><i class="fa-solid fa-arrow-up mr-1"></i>Active User Base</p>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 border border-slate-800 space-y-2 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Trips Planned</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                    <i class="fa-solid fa-route text-lg"></i>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-white">{{ total_trips }}</div>
+            <p class="text-[11px] text-emerald-400 font-semibold"><i class="fa-solid fa-plane mr-1"></i>GlobeTrotter Itineraries</p>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 border border-slate-800 space-y-2 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Stories Shared</span>
+                <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
+                    <i class="fa-solid fa-newspaper text-lg"></i>
+                </div>
+            </div>
+            <div class="text-3xl font-extrabold text-white">{{ total_posts }}</div>
+            <p class="text-[11px] text-purple-300 font-semibold"><i class="fa-solid fa-comments mr-1"></i>{{ total_comments }} Comments</p>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 border border-slate-800 space-y-2 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Top Destination</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                    <i class="fa-solid fa-fire text-lg"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-extrabold text-white truncate">
+                {% if top_cities %}{{ top_cities.0.city_name }}{% else %}Paris{% endif %}
+            </div>
+            <p class="text-[11px] text-amber-400 font-semibold">Highest Stop Count</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 glass-panel rounded-3xl p-6 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-chart-column text-indigo-400"></i> Top Popular Destinations
+                </h3>
+                <span class="text-xs text-slate-400 font-medium">By Stop Additions</span>
+            </div>
+
+            <div class="h-64 relative">
+                <canvas id="topCitiesChart"></canvas>
+            </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-amber-400"></i> Recent Users
+                </h3>
+                <a href="{% url 'dashboard_admin:user_management' %}" class="text-xs text-amber-400 font-semibold hover:underline">View All</a>
+            </div>
+
+            <div class="space-y-3">
+                {% for u in recent_users %}
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between border border-slate-800">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white text-xs overflow-hidden">
+                                {% if u.profile.photo %}
+                                    <img src="{{ u.profile.photo.url }}" alt="{{ u.username }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    {{ u.username|slice:":1"|upper }}
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-200">{{ u.username }}</h4>
+                                <p class="text-[10px] text-slate-400">{{ u.email|default:"No email" }}</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-slate-400">{{ u.date_joined|date:"M d" }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('topCitiesChart').getContext('2d');
+        const chartLabels = {{ chart_labels|safe }};
+        const chartData = {{ chart_data|safe }};
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Stops Count',
+                    data: chartData,
+                    backgroundColor: 'rgba(99, 102, 241, 0.6)',
+                    borderColor: 'rgba(99, 102, 241, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#94a3b8' },
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                    },
+                    y: {
+                        ticks: { color: '#94a3b8', precision: 0 },
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
