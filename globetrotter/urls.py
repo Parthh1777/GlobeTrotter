@@ -7,7 +7,10 @@ from django.views.generic import RedirectView
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
-    path('community/', include('community.urls')),
+    path('community/', include(('community.urls', 'community'), namespace='community')),
+    path('calendar/', include(('calendar_app.urls', 'calendar_app'), namespace='calendar_app')),
+    path('admin-dashboard/', include(('dashboard_admin.urls', 'dashboard_admin'), namespace='dashboard_admin')),
+    path('ai/', include(('ai_features.urls', 'ai_features'), namespace='ai_features')),
     path('', RedirectView.as_view(pattern_name='accounts:login'), name='home'),
 ]
 

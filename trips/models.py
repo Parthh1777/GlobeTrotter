@@ -14,3 +14,16 @@ class Trip(models.Model):
 
     def __str__(self):
         return self.name
+
+class Stop(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="stops")
+    city_name = models.CharField(max_length=150)
+    arrival_date = models.DateField(null=True, blank=True)
+    departure_date = models.DateField(null=True, blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'arrival_date']
+
+    def __str__(self):
+        return f"{self.city_name} ({self.trip.name})"
