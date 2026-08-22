@@ -1,0 +1,40 @@
+<tr id="user-row-{{ target_user.id }}" class="border-b border-slate-800/60 hover:bg-slate-900/50 transition-colors">
+    <td class="px-6 py-4 flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-white text-xs overflow-hidden">
+            {% if target_user.profile.photo %}
+                <img src="{{ target_user.profile.photo.url }}" alt="{{ target_user.username }}" class="w-full h-full object-cover">
+            {% else %}
+                {{ target_user.username|slice:":1"|upper }}
+            {% endif %}
+        </div>
+        <div>
+            <div class="font-bold text-slate-200 text-sm">{{ target_user.get_full_name|default:target_user.username }}</div>
+            <div class="text-xs text-slate-400">@{{ target_user.username }}</div>
+        </div>
+    </td>
+    <td class="px-6 py-4 text-xs text-slate-300">{{ target_user.email|default:"N/A" }}</td>
+    <td class="px-6 py-4 text-xs text-slate-400">{{ target_user.date_joined|date:"M d, Y" }}</td>
+    <td class="px-6 py-4">
+        {% if target_user.is_staff or target_user.is_superuser or target_user.profile.is_admin %}
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">ADMIN</span>
+        {% else %}
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">USER</span>
+        {% endif %}
+    </td>
+    <td class="px-6 py-4">
+        {% if target_user.is_active %}
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">ACTIVE</span>
+        {% else %}
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/30">DISABLED</span>
+        {% endif %}
+    </td>
+    <td class="px-6 py-4 text-right">
+        {% if target_user != user %}
+            <button hx-post="{% url 'dashboard_admin:toggle_user_status' target_user.id %}" hx-target="#user-row-{{ target_user.id }}" hx-swap="outerHTML" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors {% if target_user.is_active %}bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30{% else %}bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/30{% endif %}">
+                {% if target_user.is_active %}Disable{% else %}Enable{% endif %}
+            </button>
+        {% else %}
+            <span class="text-[10px] text-slate-500 italic">Self</span>
+        {% endif %}
+    </td>
+</tr>

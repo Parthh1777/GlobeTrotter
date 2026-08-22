@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile — GlobeTrotter{% endblock %}
+
+{% block content %}
+<div class="auth-card profile-card">
+  <h2>Your Profile</h2>
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-error">
+      {% for error in form.non_field_errors %}
+        <p>{{ error }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+  </form>
+</div>
+{% endblock %}

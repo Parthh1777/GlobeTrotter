@@ -1,10 +1,16 @@
 from django.urls import path
+from . import views
 
-from .views import LoginView, LogoutView, MeView, RegisterView
+app_name = 'accounts'
 
 urlpatterns = [
-    path("register/", RegisterView.as_view(), name="api-register"),
-    path("login/", LoginView.as_view(), name="api-login"),
-    path("logout/", LogoutView.as_view(), name="api-logout"),
-    path("me/", MeView.as_view(), name="api-me"),
+    path('signup/', views.signup_view, name='signup'),
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+    path('profile/', views.profile_view, name='profile'),
+    path('profile/edit/', views.profile_edit, name='profile_edit'),
+    path('register/', views.RegisterView.as_view(), name='api-register'),
+    path('api-login/', views.ApiLoginView.as_view(), name='api-login'),
+    path('api-logout/', views.ApiLogoutView.as_view(), name='api-logout'),
+    path('me/', views.MeView.as_view(), name='api-me'),
 ]

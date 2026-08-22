@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up — GlobeTrotter{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h2>Create a GlobeTrotter Account</h2>
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-error">
+      {% for error in form.non_field_errors %}
+        <p>{{ error }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+  </form>
+
+  <p class="auth-link">
+    Already have an account? <a href="{% url 'accounts:login' %}">Log in here</a>
+  </p>
+</div>
+{% endblock %}

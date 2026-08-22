@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Travel Community Feed — GlobeTrotter{% endblock %}
+
+{% block content %}
+<div class="space-y-8 max-w-6xl mx-auto">
+    <div class="glass-panel rounded-3xl p-8 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div class="space-y-2 text-center md:text-left z-10">
+            <h1 class="text-3xl font-extrabold text-white tracking-tight flex items-center justify-center md:justify-start gap-3">
+                <i class="fa-solid fa-users text-indigo-400"></i> Travel Community
+            </h1>
+            <p class="text-slate-400 text-sm max-w-xl">
+                Explore authentic trip itineraries, travel stories, insider tips, and recommendations shared by fellow globetrotters worldwide.
+            </p>
+        </div>
+    </div>
+
+    <div class="glass-panel rounded-2xl p-4 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="relative w-full sm:w-80">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-3 text-slate-400 text-sm"></i>
+            <input type="text" 
+                   name="q" 
+                   value="{{ query }}"
+                   placeholder="Search stories, destinations, users..." 
+                   hx-get="{% url 'community:feed' %}" 
+                   hx-trigger="keyup changed delay:300ms, search" 
+                   hx-target="#post-list-container" 
+                   hx-include="[name='sort']"
+                   class="w-full pl-10 pr-4 py-2 bg-slate-900/80 border border-slate-700/80 rounded-xl text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none placeholder-slate-400">
+        </div>
+
+        <div class="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end">
+            <div class="htmx-indicator flex items-center space-x-2 text-xs text-indigo-400 font-semibold">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <span>Filtering...</span>
+            </div>
+
+            <form hx-get="{% url 'community:feed' %}" hx-target="#post-list-container" hx-trigger="change" class="flex items-center space-x-2">
+                <input type="hidden" name="q" value="{{ query }}">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Sort by:</span>
+                <select name="sort" class="bg-slate-900/80 border border-slate-700/80 text-xs text-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <option value="recent" {% if sort_by == 'recent' %}selected{% endif %}>Most Recent</option>
+                    <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Most Liked</option>
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div id="post-list-container">
+        {% include 'community/partials/post_list.html' %}
+    </div>
+</div>
+{% endblock %}
