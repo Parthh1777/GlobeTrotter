@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Landing } from "./screens/Landing";
 import { Login, Register } from "./screens/Auth";
 import { Shell, type Route } from "./components/Shell";
@@ -16,7 +16,18 @@ import type { Trip } from "./data";
 type Screen = "landing" | "login" | "register" | "app";
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("landing");
+  // Initialize screen state from saved session so logged in users stay logged in on refresh!
+  const [screen, setScreen] = useState<Screen>(() => {
+    try {
+      const u = localStorage.getItem("gt_user_data");
+      const token = localStorage.getItem("gt_access");
+      if (u || token) return "app";
+    } catch {
+      /* fallback */
+    }
+    return "landing";
+  });
+
   const [route, setRoute] = useState<Route>("dashboard");
   const [history, setHistory] = useState<Route[]>(["dashboard"]);
   const [selectedTrip, setSelectedTrip] = useState<Trip | null>(null);
