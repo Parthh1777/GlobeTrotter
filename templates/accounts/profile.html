@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile — GlobeTrotter{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="min-height: auto; margin-top: 1rem;">
+  <div class="auth-card" style="max-width: 580px;">
+    <div class="auth-header">
+      <h2>Your <span class="gradient-text">Profile</span></h2>
+      <p>Manage your personal information and preferences</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error">
+        {% for error in form.non_field_errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <div class="form-text">{{ field.help_text }}</div>
+          {% endif %}
+          {% if field.errors %}
+            <div class="form-errors">
+              {{ field.errors.0 }}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+        <button type="submit" class="btn btn-primary" style="flex: 1;">
+          Save Changes
+        </button>
+        <a href="{% url 'accounts:logout' %}" class="btn btn-secondary">
+          Log Out
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
