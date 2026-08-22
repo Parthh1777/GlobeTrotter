@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { trips as initialTrips, type Trip } from "../data";
 import { fetchTrips } from "../api";
 import { Button } from "../components/ui";
@@ -80,10 +80,64 @@ export function TripListing({
     return a.dateRange.localeCompare(b.dateRange);
   });
 
-  // Category Buckets
-  const ongoingTrips = sortedTrips.filter((t) => t.status === "ongoing");
-  const upcomingTrips = sortedTrips.filter((t) => t.status === "upcoming" || t.status === "planning");
-  const completedTrips = sortedTrips.filter((t) => t.status === "past");
+  // Dynamic Grouping Logic (Group by Country, Group by Year, Group by Status)
+  const groupedSections = useMemo(() => {
+    if (groupBy === "country") {
+      const groups: Record<string, { label: string; badge: string; trips: Trip[] }> = {};
+      sortedTrips.forEach((t) => {
+        let countryKey = "Other Destinations";
+        const routeText = t.route.join(" ").toLowerCase() + " " + t.title.toLowerCase();
+
+        if (routeText.includes("swiss") || routeText.includes("switzerland") || routeText.includes("zurich") || routeText.includes("interlaken") || routeText.includes("zermatt")) countryKey = "Switzerland 🇨🇭";
+        else if (routeText.includes("france") || routeText.includes("paris") || routeText.includes("lyon") || routeText.includes("nice")) countryKey = "France 🇫🇷";
+        else if (routeText.includes("japan") || routeText.includes("tokyo") || routeText.includes("kyoto") || routeText.includes("osaka")) countryKey = "Japan 🇯🇵";
+        else if (routeText.includes("portugal") || routeText.includes("lisbon") || routeText.includes("porto") || routeText.includes("sintra")) countryKey = "Portugal 🇵🇹";
+        else if (routeText.includes("india") || routeText.includes("goa") || routeText.includes("delhi") || routeText.includes("jaipur") || routeText.includes("mumbai")) countryKey = "India 🇮🇳";
+        else if (routeText.includes("zealand") || routeText.includes("queenstown") || routeText.includes("auckland")) countryKey = "New Zealand 🇳🇿";
+        else if (routeText.includes("greece") || routeText.includes("santorini") || routeText.includes("athens")) countryKey = "Greece 🇬🇷";
+        else if (routeText.includes("uae") || routeText.includes("dubai")) countryKey = "United Arab Emirates 🇦🇪";
+        else if (t.route.length > 0) countryKey = `${t.route[t.route.length - 1]} Region`;
+
+        if (!groups[countryKey]) {
+          groups[countryKey] = { label: countryKey, badge: "Destination", trips: [] };
+        }
+        groups[countryKey].trips.push(t);
+      });
+      return groups;
+    }
+
+    if (groupBy === "year") {
+      const groups: Record<string, { label: string; badge: string; trips: Trip[] }> = {};
+      sortedTrips.forEach((t) => {
+        const yearMatch = t.dateRange.match(/\b(20\d\d)\b/);
+        const yearKey = yearMatch ? `Year ${yearMatch[1]}` : "Upcoming Years";
+        if (!groups[yearKey]) {
+          groups[yearKey] = { label: yearKey, badge: "Travel Year", trips: [] };
+        }
+        groups[yearKey].trips.push(t);
+      });
+      return groups;
+    }
+
+    // Default: groupBy === "status"
+    const ongoing = sortedTrips.filter((t) => t.status === "ongoing");
+    const upcoming = sortedTrips.filter((t) => t.status === "upcoming" || t.status === "planning");
+    const completed = sortedTrips.filter((t) => t.status === "past");
+
+    const statusGroups: Record<string, { label: string; badge: string; trips: Trip[] }> = {};
+
+    if (filterBy === "all" || filterBy === "ongoing") {
+      statusGroups["ongoing"] = { label: "Ongoing", badge: "Active Now", trips: ongoing };
+    }
+    if (filterBy === "all" || filterBy === "upcoming") {
+      statusGroups["upcoming"] = { label: "Up-coming", badge: `${upcoming.length} Scheduled`, trips: upcoming };
+    }
+    if (filterBy === "all" || filterBy === "past") {
+      statusGroups["past"] = { label: "Completed", badge: `${completed.length} History`, trips: completed };
+    }
+
+    return statusGroups;
+  }, [sortedTrips, groupBy, filterBy]);
 
   return (
     <div className="space-y-8 animate-in pb-12">
@@ -173,83 +227,35 @@ export function TripListing({
         </div>
       </div>
 
-      {/* TRIP CATEGORY SECTIONS (Ongoing, Up-coming, Completed) */}
+      {/* DYNAMIC TRIP CATEGORY SECTIONS (Group by Country, Group by Year, Group by Status) */}
       <div className="space-y-10">
-        {/* SECTION 1: ONGOING TRIPS */}
-        {(filterBy === "all" || filterBy === "ongoing") && (
-          <section className="space-y-4">
+        {Object.entries(groupedSections).map(([groupKey, group]) => (
+          <section key={groupKey} className="space-y-4 animate-in">
             <div className="flex items-center gap-3">
-              <h2 className="font-display text-2xl font-semibold text-ink">Ongoing</h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-500/20">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                Active Now
+              <h2 className="font-display text-2xl font-semibold text-ink">{group.label}</h2>
+              <span className="rounded-full bg-coral-soft px-3 py-1 text-xs font-semibold text-coral border border-coral/20">
+                {group.trips.length} {group.trips.length === 1 ? "Trip" : "Trips"} · {group.badge}
               </span>
             </div>
 
-            {ongoingTrips.length === 0 ? (
+            {group.trips.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-line bg-paper/50 p-8 text-center">
-                <p className="text-sm text-ink-soft">No ongoing trips right now.</p>
+                <p className="text-sm text-ink-soft">No trips in this section right now.</p>
+                {groupKey === "upcoming" && (
+                  <button onClick={onCreateTrip} className="mt-2 text-xs font-semibold text-coral hover:underline">
+                    + Create an upcoming trip
+                  </button>
+                )}
               </div>
             ) : (
               <div className="space-y-4">
-                {ongoingTrips.map((trip) => (
+                {group.trips.map((trip) => (
                   <TripOverviewCard key={trip.id} trip={trip} onOpenTrip={() => onOpenTrip(trip)} />
                 ))}
               </div>
             )}
           </section>
-        )}
-
-        {/* SECTION 2: UP-COMING TRIPS */}
-        {(filterBy === "all" || filterBy === "upcoming") && (
-          <section className="space-y-4">
-            <div className="flex items-center gap-3">
-              <h2 className="font-display text-2xl font-semibold text-ink">Up-coming</h2>
-              <span className="rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 border border-amber-500/20">
-                {upcomingTrips.length} Scheduled
-              </span>
-            </div>
-
-            {upcomingTrips.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-line bg-paper/50 p-8 text-center">
-                <p className="text-sm text-ink-soft">No upcoming trips planned yet.</p>
-                <button onClick={onCreateTrip} className="mt-2 text-xs font-semibold text-coral hover:underline">
-                  + Create an upcoming trip
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {upcomingTrips.map((trip) => (
-                  <TripOverviewCard key={trip.id} trip={trip} onOpenTrip={() => onOpenTrip(trip)} />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* SECTION 3: COMPLETED TRIPS */}
-        {(filterBy === "all" || filterBy === "past") && (
-          <section className="space-y-4">
-            <div className="flex items-center gap-3">
-              <h2 className="font-display text-2xl font-semibold text-ink">Completed</h2>
-              <span className="rounded-full bg-slate-500/10 px-3 py-1 text-xs font-semibold text-slate-700 border border-slate-500/20">
-                {completedTrips.length} Saved Journeys
-              </span>
-            </div>
-
-            {completedTrips.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-line bg-paper/50 p-8 text-center">
-                <p className="text-sm text-ink-soft">No completed trips in history.</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {completedTrips.map((trip) => (
-                  <TripOverviewCard key={trip.id} trip={trip} onOpenTrip={() => onOpenTrip(trip)} />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+        ))}
       </div>
     </div>
   );
