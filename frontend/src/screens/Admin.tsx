@@ -123,7 +123,7 @@ export function Admin({ onBack }: { onBack?: () => void }) {
   });
 
   // Screen 12 Tab Control State
-  const [activeTab, setActiveTab] = useState<"users" | "cities" | "activities" | "analytics">("users");
+  const [activeTab, setActiveTab] = useState<"users" | "cities" | "analytics">("users");
 
   // Control Bar State
   const [searchQuery, setSearchQuery] = useState("");
@@ -204,7 +204,7 @@ export function Admin({ onBack }: { onBack?: () => void }) {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-coral">Screen 12 · Admin Panel</p>
           </div>
           <h1 className="mt-1 font-display text-3xl font-semibold text-ink">GlobalTrotter Admin Dashboard</h1>
-          <p className="mt-1 text-sm text-ink-soft">Manage platform users, view trip itineraries, analyze user trends & popular activities.</p>
+          <p className="mt-1 text-sm text-ink-soft">Manage platform users, view trip itineraries, and analyze user trends.</p>
         </div>
 
         <button
@@ -224,7 +224,7 @@ export function Admin({ onBack }: { onBack?: () => void }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search bar ...... (users, cities, activities, analytics)"
+            placeholder="Search bar ...... (users, cities, analytics)"
             className="w-full rounded-xl border border-line bg-cream pl-10 pr-4 py-2 text-sm text-ink placeholder:text-ink-soft/60 focus:border-coral focus:outline-none focus:ring-2 focus:ring-coral/20"
           />
         </div>
@@ -272,12 +272,11 @@ export function Admin({ onBack }: { onBack?: () => void }) {
         </div>
       </div>
 
-      {/* Screen 12 Four Nav Pills/Tabs matching sketch */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* Screen 12 Nav Pills/Tabs (3 tabs: Manage Users, Popular cities, User Trends and Analytics) */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {[
           { id: "users", label: "Manage Users", icon: "👤" },
           { id: "cities", label: "Popular cities", icon: "🏙️" },
-          { id: "activities", label: "Popular Activities", icon: "🏄‍♂️" },
           { id: "analytics", label: "User Trends and Analytics", icon: "📊" },
         ].map((tab) => (
           <button
@@ -426,47 +425,7 @@ export function Admin({ onBack }: { onBack?: () => void }) {
             </div>
           )}
 
-          {/* TAB 3: POPULAR ACTIVITIES */}
-          {activeTab === "activities" && (
-            <div className="space-y-6 animate-in">
-              <div>
-                <h2 className="font-display text-xl font-semibold text-ink">Popular Physical Activities</h2>
-                <p className="text-xs text-ink-soft">Top physical activities and experiences performed by travelers on Globetrotter.</p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4">
-                {popularActivitiesData.map((act, idx) => (
-                  <div key={act.name} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-paper p-5 shadow-sm hover:border-coral transition-colors">
-                    <div className="flex items-center gap-4">
-                      <span className="grid h-8 w-8 place-items-center rounded-full bg-coral-soft font-bold text-coral text-xs">
-                        #{idx + 1}
-                      </span>
-                      <div>
-                        <h4 className="font-display text-base font-semibold text-ink">{act.name}</h4>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className="rounded-md bg-cream px-2 py-0.5 text-[10px] font-semibold text-ink-soft border border-line">{act.category}</span>
-                          <span className="text-xs font-semibold text-amber-600">★ {act.rating}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-6">
-                      <div className="text-right">
-                        <span className="text-xs font-bold text-ink block">{act.participants} travelers</span>
-                        <span className="text-[10px] text-ink-soft">Completed</span>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-sm font-bold text-coral block">₹{act.cost.toLocaleString("en-IN")}</span>
-                        <span className="text-[10px] text-ink-soft">Avg. cost</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: USER TRENDS AND ANALYTICS */}
+          {/* TAB 3: USER TRENDS AND ANALYTICS */}
           {activeTab === "analytics" && (
             <div className="space-y-6 animate-in">
               <div>
@@ -553,11 +512,6 @@ export function Admin({ onBack }: { onBack?: () => void }) {
               <div className="bg-cream rounded-2xl p-3.5 border border-line/60">
                 <p className="font-bold text-ink mb-1">🏙️ Popular cities:</p>
                 <p>Lists all popular destinations where users are visiting based on current trend data.</p>
-              </div>
-
-              <div className="bg-cream rounded-2xl p-3.5 border border-line/60">
-                <p className="font-bold text-ink mb-1">🏄‍♂️ Popular Activities:</p>
-                <p>Lists top physical activities travelers are experiencing on Globetrotter.</p>
               </div>
 
               <div className="bg-cream rounded-2xl p-3.5 border border-line/60">
