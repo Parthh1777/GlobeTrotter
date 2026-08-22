@@ -7,6 +7,7 @@ from django.views.generic import RedirectView
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
+    path('community/', include('community.urls')),
     path('', RedirectView.as_view(pattern_name='accounts:login'), name='home'),
 ]
 

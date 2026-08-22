@@ -6,16 +6,17 @@
 
   <ul class="navbar-links">
     <li><a href="{% url 'home' %}" class="nav-link">Home</a></li>
-    <li><a href="/admin/" class="nav-link">Django Admin</a></li>
+    <li><a href="{% url 'community:feed' %}" class="nav-link">Community</a></li>
   </ul>
 
   <div class="navbar-actions">
     {% if user.is_authenticated %}
       <span class="nav-link" style="color: var(--text-main);">Hi, {{ user.username }}</span>
-      <a href="/admin/" class="btn btn-secondary btn-sm">Admin Panel</a>
+      <a href="{% url 'accounts:profile' %}" class="btn btn-secondary btn-sm">Profile</a>
+      <a href="{% url 'accounts:logout' %}" class="btn btn-secondary btn-sm">Log Out</a>
     {% else %}
-      <a href="/admin/login/?next=/" class="btn btn-secondary btn-sm">Login</a>
-      <a href="/admin/" class="btn btn-primary btn-sm">Get Started</a>
+      <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">Sign In</a>
+      <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
     {% endif %}
   </div>
 </nav>
