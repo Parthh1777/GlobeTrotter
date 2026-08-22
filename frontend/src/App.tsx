@@ -77,7 +77,7 @@ export default function App() {
       {route === "search" && <ActivitySearch trip={selectedTrip} onBack={goBack} onOpenItinerary={(t) => openItinerary(t)} />}
       {route === "calendar" && <Calendar onBack={goBack} />}
       {route === "admin" && <Admin onBack={goBack} />}
-      {route === "profile" && <UserProfile onOpenTrip={openItinerary} onBack={goBack} />}
+      {route === "profile" && <UserProfile onOpenTrip={openItinerary} onLogout={() => { logout(); setScreen("login"); }} onBack={goBack} />}
     </Shell>
   );
 }

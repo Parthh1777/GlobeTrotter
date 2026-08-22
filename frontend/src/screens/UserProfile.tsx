@@ -5,9 +5,11 @@ import { getStoredUser, fetchMe, updateProfile, type UserData } from "../api";
 
 export function UserProfile({
   onOpenTrip,
+  onLogout,
   onBack,
 }: {
   onOpenTrip: (trip: Trip) => void;
+  onLogout?: () => void;
   onBack?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -125,13 +127,26 @@ export function UserProfile({
                 <h1 className="font-display text-3xl font-semibold text-ink">{name}</h1>
                 <p className="text-sm font-medium text-coral">{email}</p>
               </div>
-              <Button
-                variant={editing ? "outline" : "default"}
-                onClick={() => setEditing(!editing)}
-                className="shrink-0 text-xs py-2 px-4"
-              >
-                {editing ? "Cancel Editing" : "Edit Information"}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant={editing ? "outline" : "default"}
+                  onClick={() => setEditing(!editing)}
+                  className="shrink-0 text-xs py-2 px-4"
+                >
+                  {editing ? "Cancel Editing" : "Edit Information"}
+                </Button>
+
+                {onLogout && (
+                  <Button
+                    variant="outline"
+                    onClick={onLogout}
+                    className="shrink-0 text-xs py-2 px-4 border-coral text-coral hover:bg-coral hover:text-white transition-colors"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="mr-1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Log out
+                  </Button>
+                )}
+              </div>
             </div>
 
             {editing ? (
