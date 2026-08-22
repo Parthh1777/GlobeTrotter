@@ -1,3 +1,6 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import BudgetItem, ExpenseSplit
+
+admin.site.register(BudgetItem)
+admin.site.register(ExpenseSplit)
