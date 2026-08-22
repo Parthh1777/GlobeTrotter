@@ -1,14 +1,7 @@
 import { useState } from "react";
 import { Chip } from "../components/ui";
 
-type Ev = { day: number; label: string; tone: "coral" | "forest" | "sun" };
-const EVENTS: Ev[] = [
-  { day: 4, label: "Paris trip", tone: "coral" },
-  { day: 7, label: "Rome — Colosseum", tone: "forest" },
-  { day: 10, label: "Japan adventure", tone: "sun" },
-  { day: 15, label: "NYC getaway", tone: "coral" },
-  { day: 22, label: "Weekend in Porto", tone: "forest" },
-];
+type Ev = { day: number; month: number; year: number; label: string; tone: "coral" | "forest" | "sun" };
 
 const toneClass = {
   coral: "bg-coral-soft text-coral",
@@ -17,16 +10,36 @@ const toneClass = {
 };
 
 export function Calendar({ onBack }: { onBack?: () => void }) {
-  const [month, setMonth] = useState(0);
-  const months = ["September 2025", "October 2025", "November 2025"];
+  const [currentDate, setCurrentDate] = useState(new Date());
+  
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
+  // Mock events placed in the current month for demonstration
+  const EVENTS: Ev[] = [
+    { day: 4, month: new Date().getMonth(), year: new Date().getFullYear(), label: "Paris trip", tone: "coral" },
+    { day: 7, month: new Date().getMonth(), year: new Date().getFullYear(), label: "Rome — Colosseum", tone: "forest" },
+    { day: 10, month: new Date().getMonth(), year: new Date().getFullYear(), label: "Japan adventure", tone: "sun" },
+    { day: 15, month: new Date().getMonth(), year: new Date().getFullYear(), label: "NYC getaway", tone: "coral" },
+    { day: 22, month: new Date().getMonth(), year: new Date().getFullYear(), label: "Weekend in Porto", tone: "forest" },
+  ];
+
+  const monthName = currentDate.toLocaleString('default', { month: 'long' });
   const dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  // September 2025 starts on Monday -> offset 1
-  const offset = 1;
-  const daysInMonth = 30;
+  
+  const offset = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
   const cells = [...Array(offset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
-  const today = 4;
+  
+  const today = new Date();
+  const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
 
   const [view, setView] = useState<"Month" | "Agenda">("Month");
+
+  const prevMonth = () => setCurrentDate(new Date(year, month - 1, 1));
+  const nextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
+
+  const monthEvents = EVENTS.filter(e => e.month === month && e.year === year);
 
   return (
     <div className="animate-in">
@@ -53,14 +66,14 @@ export function Calendar({ onBack }: { onBack?: () => void }) {
       <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-paper shadow-sm">
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <button
-            onClick={() => setMonth((m) => Math.max(0, m - 1))}
+            onClick={prevMonth}
             className="grid h-9 w-9 place-items-center rounded-full border border-line text-ink-soft hover:border-coral hover:text-coral"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
-          <h2 className="font-display text-xl font-semibold text-ink">{months[month]}</h2>
+          <h2 className="font-display text-xl font-semibold text-ink">{monthName} {year}</h2>
           <button
-            onClick={() => setMonth((m) => Math.min(months.length - 1, m + 1))}
+            onClick={nextMonth}
             className="grid h-9 w-9 place-items-center rounded-full border border-line text-ink-soft hover:border-coral hover:text-coral"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M9 18l6-6-6-6"/></svg>
@@ -77,8 +90,8 @@ export function Calendar({ onBack }: { onBack?: () => void }) {
 
             <div className="grid grid-cols-7">
               {cells.map((day, i) => {
-                const ev = month === 0 && day ? EVENTS.find((e) => e.day === day) : undefined;
-                const isToday = month === 0 && day === today;
+                const ev = day ? monthEvents.find((e) => e.day === day) : undefined;
+                const isToday = isCurrentMonth && day === today.getDate();
                 return (
                   <div key={i} className="min-h-[92px] border-b border-r border-line p-2 last:border-r-0 [&:nth-child(7n)]:border-r-0">
                     {day && (
@@ -104,10 +117,10 @@ export function Calendar({ onBack }: { onBack?: () => void }) {
           <div className="p-6">
             <h3 className="font-semibold text-ink">Upcoming Agenda</h3>
             <div className="mt-4 space-y-3">
-              {month === 0 ? EVENTS.map(e => (
+              {monthEvents.length > 0 ? monthEvents.map(e => (
                 <div key={e.day} className="flex items-center gap-4 border-b border-line pb-3 last:border-0">
                   <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-cream-deep">
-                    <span className="text-[10px] font-bold uppercase text-ink-soft">Sep</span>
+                    <span className="text-[10px] font-bold uppercase text-ink-soft">{monthName.slice(0,3)}</span>
                     <span className="text-lg font-display font-semibold text-ink leading-none">{e.day}</span>
                   </div>
                   <div>

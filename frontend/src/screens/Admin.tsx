@@ -172,14 +172,13 @@ export function Admin({ onBack }: { onBack?: () => void }) {
     return (
       <div className="animate-in flex flex-col items-center justify-center min-h-[60vh] text-center p-6 space-y-4">
         <div className="h-16 w-16 rounded-full bg-coral-soft flex items-center justify-center text-coral text-3xl font-bold">
-          🔒
         </div>
         <h2 className="font-display text-2xl font-semibold text-ink">Admin Permission Required</h2>
         <p className="text-sm text-ink-soft max-w-md">
-          This Admin Panel (Screen 12) is strictly reserved for authorized administrators. Please switch to an admin account or toggle Demo Admin Mode.
+          This Admin Panel is strictly reserved for authorized administrators. Please switch to an admin account or toggle Demo Admin Mode.
         </p>
         <Button onClick={() => setIsAdmin(true)} className="py-2.5 px-6">
-          🔓 Unlock Admin Panel (Demo Access)
+          Unlock Admin Panel (Demo Access)
         </Button>
       </div>
     );
@@ -201,7 +200,7 @@ export function Admin({ onBack }: { onBack?: () => void }) {
           )}
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-coral px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">Admin Only</span>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-coral">Screen 12 · Admin Panel</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-coral">Admin Panel</p>
           </div>
           <h1 className="mt-1 font-display text-3xl font-semibold text-ink">GlobalTrotter Admin Dashboard</h1>
           <p className="mt-1 text-sm text-ink-soft">Manage platform users, view trip itineraries, and analyze user trends.</p>
@@ -211,7 +210,7 @@ export function Admin({ onBack }: { onBack?: () => void }) {
           onClick={() => setIsAdmin(false)}
           className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-semibold text-coral hover:bg-coral-soft transition-colors"
         >
-          🔒 Lock Admin Mode
+          Lock Admin Mode
         </button>
       </div>
 
@@ -275,9 +274,9 @@ export function Admin({ onBack }: { onBack?: () => void }) {
       {/* Screen 12 Nav Pills/Tabs (3 tabs: Manage Users, Popular cities, User Trends and Analytics) */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {[
-          { id: "users", label: "Manage Users", icon: "👤" },
-          { id: "cities", label: "Popular cities", icon: "🏙️" },
-          { id: "analytics", label: "User Trends and Analytics", icon: "📊" },
+          { id: "users", label: "Manage Users", icon: "" },
+          { id: "cities", label: "Popular cities", icon: "" },
+          { id: "analytics", label: "User Trends and Analytics", icon: "" },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -356,7 +355,7 @@ export function Admin({ onBack }: { onBack?: () => void }) {
                               onClick={() => setViewingUserTrips(u)}
                               className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-coral hover:bg-coral hover:text-white transition-colors"
                             >
-                              👁️ View {u.userTrips.length} Trips
+                              View {u.userTrips.length} Trips
                             </button>
                           </td>
                           <td className="px-5 py-4 text-right space-x-2">
@@ -499,23 +498,23 @@ export function Admin({ onBack }: { onBack?: () => void }) {
         <aside className="animate-in lg:sticky lg:top-24 lg:self-start space-y-6">
           <div className="rounded-3xl border border-line bg-paper p-6 shadow-sm space-y-4 border-l-4 border-l-coral">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-ink">Screen 12 Guidelines</h3>
+              <h3 className="font-display text-lg font-bold text-ink">Admin Guidelines</h3>
               <span className="rounded-full bg-coral-soft px-2.5 py-0.5 text-[10px] font-bold text-coral uppercase">Admin Guide</span>
             </div>
 
             <div className="space-y-4 text-xs text-ink-soft leading-relaxed">
               <div className="bg-cream rounded-2xl p-3.5 border border-line/60">
-                <p className="font-bold text-ink mb-1">👤 Manage User Section:</p>
+                <p className="font-bold text-ink mb-1">Manage User Section:</p>
                 <p>Responsible for managing users and their actions. Gives admin access to view all trips made by any user.</p>
               </div>
 
               <div className="bg-cream rounded-2xl p-3.5 border border-line/60">
-                <p className="font-bold text-ink mb-1">🏙️ Popular cities:</p>
+                <p className="font-bold text-ink mb-1">Popular cities:</p>
                 <p>Lists all popular destinations where users are visiting based on current trend data.</p>
               </div>
 
               <div className="bg-cream rounded-2xl p-3.5 border border-line/60">
-                <p className="font-bold text-ink mb-1">📊 User trends and Analytics:</p>
+                <p className="font-bold text-ink mb-1">User trends and Analytics:</p>
                 <p>Focuses on providing deep analytical insights across user growth, trip counts, and spending points.</p>
               </div>
             </div>

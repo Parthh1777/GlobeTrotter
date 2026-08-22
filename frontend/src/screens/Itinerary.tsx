@@ -201,7 +201,7 @@ export function Itinerary({ trip, onBack }: { trip?: Trip | null; onBack?: () =>
               Back
             </button>
           )}
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-coral">Screen 9 · Itinerary View with Budget</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-coral">Itinerary View with Budget</p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-ink">Itinerary for {placeTitle}</h1>
           <p className="mt-1 text-sm text-ink-soft">{dateSub}</p>
         </div>

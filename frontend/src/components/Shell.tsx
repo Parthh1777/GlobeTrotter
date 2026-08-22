@@ -180,7 +180,7 @@ export function Shell({
               className={`h-9 w-9 rounded-full border flex items-center justify-center font-bold shadow-sm transition-colors ${
                 route === "profile" ? "border-coral bg-coral text-white" : "border-line bg-coral-soft text-coral hover:bg-coral hover:text-white"
               }`}
-              title="User Profile (Screen 7)"
+              title="User Profile"
             >
               {(() => {
                 const u = localStorage.getItem("gt_user_data");

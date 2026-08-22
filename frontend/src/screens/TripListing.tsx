@@ -102,7 +102,6 @@ export function TripListing({
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-coral">User Trip Listing</span>
-            <span className="rounded-full bg-cream-deep px-2.5 py-0.5 text-xs font-medium text-ink-soft border border-line">Screen 6</span>
           </div>
           <h1 className="mt-1 font-display text-3xl md:text-4xl font-semibold text-ink">My Travel Journeys</h1>
           <p className="mt-1 text-sm text-ink-soft">View and manage your ongoing, upcoming, and completed trips in one place.</p>

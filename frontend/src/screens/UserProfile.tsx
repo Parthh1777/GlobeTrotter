@@ -103,7 +103,7 @@ export function UserProfile({
           </button>
         ) : <div />}
         <span className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-ink-soft border border-line">
-          User Profile Pages (Screen 7)
+          User Profile Pages
         </span>
       </div>
 
