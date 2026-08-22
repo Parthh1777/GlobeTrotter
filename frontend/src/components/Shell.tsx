@@ -133,6 +133,24 @@ export function Shell({
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
 
+  const currentUserIsAdmin = (() => {
+    try {
+      const u = localStorage.getItem("gt_user_data");
+      if (u) {
+        const parsed = JSON.parse(u);
+        return parsed?.role === "Admin" || parsed?.username === "admin" || parsed?.is_staff === true;
+      }
+    } catch {
+      /* ignore */
+    }
+    return false;
+  })();
+
+  const visibleNav = NAV.filter((n) => {
+    if (n.key === "admin") return currentUserIsAdmin;
+    return true;
+  });
+
   return (
     <div className="min-h-screen bg-cream">
       <header className="sticky top-0 z-30 border-b border-line bg-cream/85 backdrop-blur">
@@ -144,7 +162,7 @@ export function Shell({
             <Logo />
           </button>
           <nav className="hidden items-center gap-1 md:flex">
-            {NAV.map((n) => (
+            {visibleNav.map((n) => (
               <button
                 key={n.key}
                 onClick={() => onNavigate(n.key)}

@@ -114,12 +114,12 @@ export function Admin({ onBack }: { onBack?: () => void }) {
       const u = localStorage.getItem("gt_user_data");
       if (u) {
         const parsed = JSON.parse(u);
-        return parsed.role === "Admin" || parsed.is_staff || true;
+        return parsed.role === "Admin" || parsed.username === "admin" || parsed.is_staff === true;
       }
     } catch {
       /* fallback */
     }
-    return true; // Default enabled for admin preview mode
+    return false;
   });
 
   // Screen 12 Tab Control State
