@@ -1,49 +1,27 @@
 {% extends 'base.html' %}
 
-{% block title %}Create Account — GlobeTrotter{% endblock %}
+{% block title %}Sign Up — GlobeTrotter{% endblock %}
 
 {% block content %}
-<div class="auth-wrapper">
-  <div class="auth-card">
-    <div class="auth-header">
-      <h2>Join <span class="gradient-text">GlobeTrotter</span></h2>
-      <p>Start planning your next adventure today</p>
-    </div>
+<div class="auth-card">
+  <h2>Create a GlobeTrotter Account</h2>
 
-    {% if form.non_field_errors %}
-      <div class="alert alert-error">
-        {% for error in form.non_field_errors %}
-          <p>{{ error }}</p>
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    <form method="post" novalidate>
-      {% csrf_token %}
-
-      {% for field in form %}
-        <div class="form-group">
-          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-          {{ field }}
-          {% if field.help_text %}
-            <div class="form-text">{{ field.help_text }}</div>
-          {% endif %}
-          {% if field.errors %}
-            <div class="form-errors">
-              {{ field.errors.0 }}
-            </div>
-          {% endif %}
-        </div>
+  {% if form.non_field_errors %}
+    <div class="alert alert-error">
+      {% for error in form.non_field_errors %}
+        <p>{{ error }}</p>
       {% endfor %}
-
-      <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">
-        Create Account
-      </button>
-    </form>
-
-    <div class="auth-footer">
-      Already have an account? <a href="{% url 'accounts:login' %}">Sign in here</a>
     </div>
-  </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+  </form>
+
+  <p class="auth-link">
+    Already have an account? <a href="{% url 'accounts:login' %}">Log in here</a>
+  </p>
 </div>
 {% endblock %}

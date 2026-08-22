@@ -3,14 +3,15 @@ Django settings for globetrotter project.
 """
 
 from pathlib import Path
+from decouple import config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-mn1in-%*b2xducdbs6krkn9l%9e87d8%#*1r26v!5*wyp)z)nz'
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-mn1in-%*b2xducdbs6krkn9l%9e87d8%#*1r26v!5*wyp)z)nz')
 
-DEBUG = True
+DEBUG = config('DEBUG', default=True, cast=bool)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='127.0.0.1,localhost').split(',')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -60,12 +61,22 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'globetrotter.wsgi.application'
 
+# ---------------------------------------------------------------------------
+# Database — SQLite locally; swap to Supabase Postgres when project is active
+# ---------------------------------------------------------------------------
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+# ---------------------------------------------------------------------------
+# Supabase Auth API (sign-up / sign-in / sign-out via REST)
+# ---------------------------------------------------------------------------
+SUPABASE_URL = config('SUPABASE_URL', default='')
+SUPABASE_ANON_KEY = config('SUPABASE_ANON_KEY', default='')
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -81,6 +92,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'accounts.User'
 
