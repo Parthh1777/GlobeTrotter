@@ -1,0 +1,10 @@
+{
+  "description": "This web application allows users to document and share their travel experiences visually, providing an engaging platform for travel enthusiasts to connect.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
