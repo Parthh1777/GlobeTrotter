@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}GlobeTrotter — Smart Travel & Itinerary Platform{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="badge-status">
+    <span class="badge-dot"></span>
+    <span>GlobeTrotter Project Active & Ready</span>
+  </div>
+
+  <h1 class="hero-title">
+    Plan, Collaborate & Explore <br>
+    with <span class="gradient-text">GlobeTrotter</span>
+  </h1>
+
+  <p class="hero-subtitle">
+    The modern multi-destination itinerary builder designed for solo adventurers, group expeditions, and seamless travel budgeting.
+  </p>
+
+  <div class="hero-cta">
+    <a href="/admin/" class="btn btn-primary">Open Admin Panel</a>
+    <a href="/admin/login/" class="btn btn-secondary">Sign In</a>
+  </div>
+</section>
+
+<section class="features-grid">
+  <div class="feature-card">
+    <div class="feature-icon">🗺️</div>
+    <h3>Interactive Itinerary Builder</h3>
+    <p>Drag-and-drop multi-city stops, adjust stay durations, and customize activities dynamically.</p>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-icon">📍</div>
+    <h3>Activity & City Discovery</h3>
+    <p>Search landmarks, food spots, excursions, and cultural experiences across worldwide destinations.</p>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-icon">💳</div>
+    <h3>Real-Time Budget Breakdown</h3>
+    <p>Track flights, accommodation, dining, and activity costs with visual charts and expense estimates.</p>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-icon">👥</div>
+    <h3>Group Collaboration & Sharing</h3>
+    <p>Share read-only itinerary links, invite co-planners, and export schedules seamlessly.</p>
+  </div>
+</section>
+{% endblock %}

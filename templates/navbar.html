@@ -1,0 +1,21 @@
+<nav class="navbar">
+  <a href="{% url 'home' %}" class="navbar-brand">
+    <div class="brand-icon">✈</div>
+    <span>Globe<span class="gradient-text">Trotter</span></span>
+  </a>
+
+  <ul class="navbar-links">
+    <li><a href="{% url 'home' %}" class="nav-link">Home</a></li>
+    <li><a href="/admin/" class="nav-link">Django Admin</a></li>
+  </ul>
+
+  <div class="navbar-actions">
+    {% if user.is_authenticated %}
+      <span class="nav-link" style="color: var(--text-main);">Hi, {{ user.username }}</span>
+      <a href="/admin/" class="btn btn-secondary btn-sm">Admin Panel</a>
+    {% else %}
+      <a href="/admin/login/?next=/" class="btn btn-secondary btn-sm">Login</a>
+      <a href="/admin/" class="btn btn-primary btn-sm">Get Started</a>
+    {% endif %}
+  </div>
+</nav>
