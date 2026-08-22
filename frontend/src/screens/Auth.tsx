@@ -49,7 +49,7 @@ function MobileHero() {
   );
 }
 
-export function Login({ onLogin, onRegister }: { onLogin: () => void; onRegister: () => void }) {
+export function Login({ onLogin, onRegister, onBack }: { onLogin: () => void; onRegister: () => void; onBack?: () => void }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -76,12 +76,21 @@ export function Login({ onLogin, onRegister }: { onLogin: () => void; onRegister
       <MobileHero />
       <div className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm animate-in">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              Back
+            </button>
+          )}
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-coral">Welcome back</p>
           <h1 className="mt-2 font-display text-3xl font-semibold text-ink">Log in to GlobeTrotter</h1>
           <p className="mt-2 text-sm text-ink-soft">Pick up right where you left off.</p>
 
           <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-            <Field label="Username" name="username" placeholder="wanderer@globetrotter.io" />
+            <Field label="Username or Email" name="username" placeholder="ava@globetrotter.io" />
             <Field label="Password" name="password" type="password" placeholder="••••••••" />
             <div className="flex items-center justify-between text-xs">
               <label className="flex items-center gap-2 text-ink-soft">
@@ -93,8 +102,6 @@ export function Login({ onLogin, onRegister }: { onLogin: () => void; onRegister
             <Button type="submit" className="w-full" disabled={busy}>{busy ? "Logging in…" : "Log in"}</Button>
           </form>
 
-
-
           <p className="mt-8 text-center text-sm text-ink-soft">
             New here?{" "}
             <button onClick={onRegister} className="font-semibold text-coral hover:underline">Create an account</button>
@@ -105,7 +112,7 @@ export function Login({ onLogin, onRegister }: { onLogin: () => void; onRegister
   );
 }
 
-export function Register({ onDone, onLogin }: { onDone: () => void; onLogin: () => void }) {
+export function Register({ onDone, onLogin, onBack }: { onDone: () => void; onLogin: () => void; onBack?: () => void }) {
   const [step] = useState(1);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -116,8 +123,8 @@ export function Register({ onDone, onLogin }: { onDone: () => void; onLogin: () 
     const form = new FormData(e.currentTarget);
     const email = String(form.get("email") ?? "").trim();
     const payload = {
-      // Django needs a username; derive a stable one from the email.
-      username: email ? email.split("@")[0] : "",
+      // Django needs a username; use email for unique mapping.
+      username: email,
       email,
       password: String(form.get("password") ?? ""),
       first_name: String(form.get("first_name") ?? ""),
@@ -144,6 +151,15 @@ export function Register({ onDone, onLogin }: { onDone: () => void; onLogin: () 
       <MobileHero />
       <div className="flex items-center justify-center overflow-y-auto px-6 py-12">
         <div className="w-full max-w-md animate-in">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              Back
+            </button>
+          )}
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-coral">Join the journey</p>
           <h1 className="mt-2 font-display text-3xl font-semibold text-ink">Create your account</h1>
           <p className="mt-2 text-sm text-ink-soft">Step {step} of 1 — tell us a little about you.</p>

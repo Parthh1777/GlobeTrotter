@@ -16,7 +16,7 @@ const toneClass = {
   sun: "bg-sun/20 text-[#a5761a]",
 };
 
-export function Calendar() {
+export function Calendar({ onBack }: { onBack?: () => void }) {
   const [month, setMonth] = useState(0);
   const months = ["September 2025", "October 2025", "November 2025"];
   const dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -30,6 +30,15 @@ export function Calendar() {
 
   return (
     <div className="animate-in">
+      {onBack && (
+        <button
+          onClick={onBack}
+          className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-coral">Calendar</p>

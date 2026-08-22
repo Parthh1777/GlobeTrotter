@@ -6,7 +6,7 @@ import { fetchTrips } from "../api";
 const bannerImg =
   "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600&h=900&fit=crop&auto=format";
 
-export function Dashboard({ onCreate, onOpenTrip }: { onCreate: () => void; onOpenTrip: () => void }) {
+export function Dashboard({ onCreate, onOpenTrip }: { onCreate: () => void; onOpenTrip: (trip?: Trip) => void }) {
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
   const filters = ["All", "Europe", "Asia", "Africa", "Americas"];
@@ -99,13 +99,19 @@ export function Dashboard({ onCreate, onOpenTrip }: { onCreate: () => void; onOp
               className="group animate-in overflow-hidden rounded-2xl border border-line bg-paper text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
               style={{ animationDelay: `${i * 60}ms` }}
             >
-              <div className="relative aspect-[4/5] overflow-hidden bg-cream-deep">
-                <img src={c.image} alt={`${c.name}, ${c.country}`} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div className="relative aspect-[4/3] overflow-hidden bg-cream-deep">
+                <img src={c.image} alt={c.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+                  {c.region}
+                </span>
               </div>
               <div className="p-3">
-                <p className="font-display font-semibold text-ink">{c.name}</p>
+                <h3 className="font-display text-base font-semibold text-ink">{c.name}</h3>
                 <p className="text-xs text-ink-soft">{c.country}</p>
-                <div className="mt-2"><CostDots level={c.costIndex} /></div>
+                <div className="mt-2 flex items-center justify-between">
+                  <CostDots count={c.costIndex} />
+                  <span className="text-[10px] font-medium text-coral group-hover:underline">Plan →</span>
+                </div>
               </div>
             </button>
           ))}
@@ -135,7 +141,7 @@ export function Dashboard({ onCreate, onOpenTrip }: { onCreate: () => void; onOp
           {displayedTrips.map((t, i) => (
             <button
               key={t.id}
-              onClick={onOpenTrip}
+              onClick={() => onOpenTrip(t)}
               className="group animate-in overflow-hidden rounded-3xl border border-line bg-paper text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
               style={{ animationDelay: `${i * 80}ms` }}
             >

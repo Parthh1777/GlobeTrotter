@@ -105,14 +105,17 @@ function ProfileModal({ onClose, onLogout }: { onClose: () => void, onLogout: ()
   )
 }
 
-export type Route = "dashboard" | "create" | "itinerary" | "calendar" | "admin";
+export type Route = "dashboard" | "trips" | "create" | "itinerary" | "calendar" | "admin" | "profile" | "search";
 
 const NAV: { key: Route; label: string }[] = [
   { key: "dashboard", label: "Explore" },
+  { key: "trips", label: "My Trips" },
   { key: "create", label: "Plan a trip" },
   { key: "itinerary", label: "Itinerary" },
+  { key: "search", label: "Search" },
   { key: "calendar", label: "Calendar" },
   { key: "admin", label: "Insights" },
+  { key: "profile", label: "Profile" },
 ];
 
 export function Shell({
@@ -155,10 +158,25 @@ export function Shell({
           </nav>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setProfileOpen(true)}
-              className="h-9 w-9 rounded-full border border-line bg-cream-deep flex items-center justify-center font-bold text-ink shadow-sm hover:border-coral hover:text-coral transition-colors"
+              onClick={() => onNavigate("profile")}
+              className={`h-9 w-9 rounded-full border flex items-center justify-center font-bold shadow-sm transition-colors ${
+                route === "profile" ? "border-coral bg-coral text-white" : "border-line bg-coral-soft text-coral hover:bg-coral hover:text-white"
+              }`}
+              title="User Profile (Screen 7)"
             >
-              A
+              {(() => {
+                const u = localStorage.getItem("gt_user_data");
+                if (u) {
+                  try {
+                    const parsed = JSON.parse(u);
+                    const letter = parsed?.first_name?.[0] || parsed?.email?.[0] || parsed?.username?.[0];
+                    if (letter) return letter.toUpperCase();
+                  } catch {
+                    /* fallback */
+                  }
+                }
+                return "A";
+              })()}
             </button>
           </div>
         </div>

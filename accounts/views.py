@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, get_user_model
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch
 from django.utils.decorators import method_decorator
@@ -43,17 +44,17 @@ class ApiLoginView(APIView):
     authentication_classes = []  # No auth needed for login
 
     def post(self, request):
-        identifier = request.data.get("username") or request.data.get("email") or ""
+        identifier = (request.data.get("username") or request.data.get("email") or "").strip()
         password = request.data.get("password") or ""
-        username = identifier
-        if "@" in identifier:
-            match = User.objects.filter(email__iexact=identifier).first()
-            if match:
-                username = match.username
+        
+        # Look up user by username OR email (case-insensitive)
+        match = User.objects.filter(Q(username__iexact=identifier) | Q(email__iexact=identifier)).first()
+        username = match.username if match else identifier
+        
         user = authenticate(username=username, password=password)
         if not user:
             return Response(
-                {"detail": "Invalid credentials."},
+                {"detail": "Invalid credentials. Please check your username/email and password."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         token, _ = Token.objects.get_or_create(user=user)

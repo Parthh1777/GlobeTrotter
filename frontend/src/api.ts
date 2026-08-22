@@ -11,7 +11,7 @@
 
 import type { Trip } from "./data";
 
-const BASE = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+const BASE = (import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 const TOKEN_KEY = "gt_token";
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
@@ -44,7 +44,42 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 // ---- Auth ----------------------------------------------------------------
 
-type AuthResponse = { token: string; user: unknown };
+export type UserData = {
+  id?: number;
+  username?: string;
+  email?: string;
+  first_name?: string;
+  last_name?: string;
+  profile?: {
+    phone?: string;
+    city?: string;
+    country?: string;
+    bio?: string;
+    avatar?: string;
+  };
+};
+
+const USER_KEY = "gt_user_data";
+
+export const getStoredUser = (): UserData | null => {
+  const raw = localStorage.getItem(USER_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+};
+
+export const setStoredUser = (u: UserData) => {
+  localStorage.setItem(USER_KEY, JSON.stringify(u));
+};
+
+export const clearStoredUser = () => {
+  localStorage.removeItem(USER_KEY);
+};
+
+type AuthResponse = { token: string; user: UserData };
 
 export async function login(identifier: string, password: string) {
   const data = await request<AuthResponse>("/auth/login/", {
@@ -52,6 +87,7 @@ export async function login(identifier: string, password: string) {
     body: JSON.stringify({ username: identifier, password }),
   });
   setToken(data.token);
+  if (data.user) setStoredUser(data.user);
   return data;
 }
 
@@ -73,7 +109,30 @@ export async function register(payload: RegisterPayload) {
     body: JSON.stringify(payload),
   });
   setToken(data.token);
+  if (data.user) setStoredUser(data.user);
   return data;
+}
+
+export async function fetchMe(): Promise<UserData> {
+  const user = await request<UserData>("/auth/me/");
+  if (user) setStoredUser(user);
+  return user;
+}
+
+export async function updateProfile(payload: {
+  first_name?: string;
+  last_name?: string;
+  phone?: string;
+  city?: string;
+  country?: string;
+  bio?: string;
+}): Promise<UserData> {
+  const user = await request<UserData>("/auth/me/", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+  if (user) setStoredUser(user);
+  return user;
 }
 
 export async function logout() {
@@ -81,6 +140,7 @@ export async function logout() {
     if (isAuthed()) await request<void>("/auth/logout/", { method: "POST" });
   } finally {
     clearToken();
+    clearStoredUser();
   }
 }
 
