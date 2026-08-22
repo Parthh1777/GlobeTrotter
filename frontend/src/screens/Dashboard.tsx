@@ -8,8 +8,15 @@ const bannerImg =
 
 export function Dashboard({ onCreate, onOpenTrip }: { onCreate: () => void; onOpenTrip: () => void }) {
   const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
   const filters = ["All", "Europe", "Asia", "Africa", "Americas"];
-  const shown = filter === "All" ? regions : regions.filter((r) => r.region === filter);
+  const shown = regions
+    .filter((r) => filter === "All" || r.region === filter)
+    .filter((r) => search === "" || r.name.toLowerCase().includes(search.toLowerCase()) || r.country.toLowerCase().includes(search.toLowerCase()));
+
+  const [tripGroup, setTripGroup] = useState("None");
+  const [tripFilter, setTripFilter] = useState("All");
+  const [tripSort, setTripSort] = useState("Date");
 
   // Load the traveller's real trips; fall back to the sample data if the
   // backend is unavailable or returns nothing, so the UI always has content.
@@ -27,6 +34,17 @@ export function Dashboard({ onCreate, onOpenTrip }: { onCreate: () => void; onOp
       active = false;
     };
   }, []);
+
+  let displayedTrips = [...trips];
+  if (tripFilter !== "All") {
+    displayedTrips = displayedTrips.filter(t => t.status === tripFilter.toLowerCase());
+  }
+  if (tripSort === "Name") {
+    displayedTrips.sort((a, b) => a.title.localeCompare(b.title));
+  }
+  if (tripGroup === "Status") {
+    displayedTrips.sort((a, b) => a.status.localeCompare(b.status));
+  }
 
   return (
     <div className="space-y-12">
@@ -50,6 +68,8 @@ export function Dashboard({ onCreate, onOpenTrip }: { onCreate: () => void; onOp
             <div className="flex items-center gap-2 rounded-full bg-white/95 px-4 py-2.5 text-sm text-ink-soft shadow-sm">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
               <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search a city or country…"
                 className="w-40 bg-transparent placeholder:text-ink-soft/70 focus:outline-none sm:w-56"
               />
@@ -100,13 +120,19 @@ export function Dashboard({ onCreate, onOpenTrip }: { onCreate: () => void; onOp
             <p className="text-sm text-ink-soft">Journeys planned, past and upcoming.</p>
           </div>
           <div className="hidden gap-2 sm:flex">
-            <Chip>Group by</Chip>
-            <Chip>Filter</Chip>
-            <Chip>Sort by</Chip>
+            <Chip onClick={() => setTripGroup(g => g === "None" ? "Status" : "None")} active={tripGroup !== "None"}>
+              Group: {tripGroup}
+            </Chip>
+            <Chip onClick={() => setTripFilter(f => f === "All" ? "Upcoming" : f === "Upcoming" ? "Past" : "All")} active={tripFilter !== "All"}>
+              Filter: {tripFilter}
+            </Chip>
+            <Chip onClick={() => setTripSort(s => s === "Date" ? "Name" : "Date")} active={tripSort !== "Date"}>
+              Sort: {tripSort}
+            </Chip>
           </div>
         </div>
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {trips.map((t, i) => (
+          {displayedTrips.map((t, i) => (
             <button
               key={t.id}
               onClick={onOpenTrip}

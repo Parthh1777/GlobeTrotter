@@ -26,6 +26,8 @@ export function Calendar() {
   const cells = [...Array(offset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
   const today = 4;
 
+  const [view, setView] = useState<"Month" | "Agenda">("Month");
+
   return (
     <div className="animate-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -34,9 +36,8 @@ export function Calendar() {
           <h1 className="mt-2 font-display text-3xl font-semibold text-ink">Your travel timeline</h1>
         </div>
         <div className="flex gap-2">
-          <Chip active>Month</Chip>
-          <Chip>Agenda</Chip>
-          <Chip>Filter</Chip>
+          <Chip active={view === "Month"} onClick={() => setView("Month")}>Month</Chip>
+          <Chip active={view === "Agenda"} onClick={() => setView("Agenda")}>Agenda</Chip>
         </div>
       </div>
 
@@ -57,36 +58,60 @@ export function Calendar() {
           </button>
         </div>
 
-        <div className="grid grid-cols-7 border-b border-line bg-cream text-center text-[11px] font-semibold uppercase tracking-wide text-ink-soft">
-          {dows.map((d) => (
-            <div key={d} className="py-2.5">{d}</div>
-          ))}
-        </div>
+        {view === "Month" ? (
+          <>
+            <div className="grid grid-cols-7 border-b border-line bg-cream text-center text-[11px] font-semibold uppercase tracking-wide text-ink-soft">
+              {dows.map((d) => (
+                <div key={d} className="py-2.5">{d}</div>
+              ))}
+            </div>
 
-        <div className="grid grid-cols-7">
-          {cells.map((day, i) => {
-            const ev = month === 0 && day ? EVENTS.find((e) => e.day === day) : undefined;
-            const isToday = month === 0 && day === today;
-            return (
-              <div key={i} className="min-h-[92px] border-b border-r border-line p-2 last:border-r-0 [&:nth-child(7n)]:border-r-0">
-                {day && (
-                  <>
-                    <span className={`inline-grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${
-                      isToday ? "bg-coral text-white" : "text-ink-soft"
-                    }`}>
-                      {day}
-                    </span>
-                    {ev && (
-                      <div className={`mt-1.5 truncate rounded-md px-1.5 py-1 text-[10px] font-semibold ${toneClass[ev.tone]}`}>
-                        {ev.label}
-                      </div>
+            <div className="grid grid-cols-7">
+              {cells.map((day, i) => {
+                const ev = month === 0 && day ? EVENTS.find((e) => e.day === day) : undefined;
+                const isToday = month === 0 && day === today;
+                return (
+                  <div key={i} className="min-h-[92px] border-b border-r border-line p-2 last:border-r-0 [&:nth-child(7n)]:border-r-0">
+                    {day && (
+                      <>
+                        <span className={`inline-grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${
+                          isToday ? "bg-coral text-white" : "text-ink-soft"
+                        }`}>
+                          {day}
+                        </span>
+                        {ev && (
+                          <div className={`mt-1.5 truncate rounded-md px-1.5 py-1 text-[10px] font-semibold ${toneClass[ev.tone]}`}>
+                            {ev.label}
+                          </div>
+                        )}
+                      </>
                     )}
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="p-6">
+            <h3 className="font-semibold text-ink">Upcoming Agenda</h3>
+            <div className="mt-4 space-y-3">
+              {month === 0 ? EVENTS.map(e => (
+                <div key={e.day} className="flex items-center gap-4 border-b border-line pb-3 last:border-0">
+                  <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-cream-deep">
+                    <span className="text-[10px] font-bold uppercase text-ink-soft">Sep</span>
+                    <span className="text-lg font-display font-semibold text-ink leading-none">{e.day}</span>
+                  </div>
+                  <div>
+                    <p className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${toneClass[e.tone]}`}>Event</p>
+                    <p className="mt-0.5 text-sm font-semibold text-ink">{e.label}</p>
+                  </div>
+                </div>
+              )) : (
+                <p className="text-sm text-ink-soft">No events this month.</p>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="mt-5 flex flex-wrap gap-4 text-xs text-ink-soft">

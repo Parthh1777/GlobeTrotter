@@ -5,6 +5,8 @@ from django.contrib.auth import authenticate, login, logout, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -20,8 +22,10 @@ logger = logging.getLogger(__name__)
 User = get_user_model()
 
 # REST API Views
+@method_decorator(csrf_exempt, name='dispatch')
 class RegisterView(APIView):
     permission_classes = [AllowAny]
+    authentication_classes = []  # No auth needed for registration
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -33,8 +37,10 @@ class RegisterView(APIView):
             status=status.HTTP_201_CREATED,
         )
 
+@method_decorator(csrf_exempt, name='dispatch')
 class ApiLoginView(APIView):
     permission_classes = [AllowAny]
+    authentication_classes = []  # No auth needed for login
 
     def post(self, request):
         identifier = request.data.get("username") or request.data.get("email") or ""

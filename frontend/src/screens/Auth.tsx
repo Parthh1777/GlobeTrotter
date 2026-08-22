@@ -64,12 +64,7 @@ export function Login({ onLogin, onRegister }: { onLogin: () => void; onRegister
       await api.login(username, password);
       onLogin();
     } catch (err) {
-      // Backend not running → continue in demo mode so the UI still works.
-      if (isNetworkError(err)) {
-        onLogin();
-      } else {
-        setError(err instanceof Error ? err.message : "Could not log in.");
-      }
+      setError(err instanceof Error ? err.message : "Could not log in.");
     } finally {
       setBusy(false);
     }
@@ -86,8 +81,8 @@ export function Login({ onLogin, onRegister }: { onLogin: () => void; onRegister
           <p className="mt-2 text-sm text-ink-soft">Pick up right where you left off.</p>
 
           <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-            <Field label="Username" name="username" placeholder="wanderer@globetrotter.io" defaultValue="ava.travels" />
-            <Field label="Password" name="password" type="password" placeholder="••••••••" defaultValue="password" />
+            <Field label="Username" name="username" placeholder="wanderer@globetrotter.io" />
+            <Field label="Password" name="password" type="password" placeholder="••••••••" />
             <div className="flex items-center justify-between text-xs">
               <label className="flex items-center gap-2 text-ink-soft">
                 <input type="checkbox" defaultChecked className="accent-coral" /> Remember me
@@ -98,13 +93,8 @@ export function Login({ onLogin, onRegister }: { onLogin: () => void; onRegister
             <Button type="submit" className="w-full" disabled={busy}>{busy ? "Logging in…" : "Log in"}</Button>
           </form>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-ink-soft">
-            <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
-          </div>
-          <Button variant="outline" className="w-full" onClick={onLogin}>
-            <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.2-4.8 3.2-7.9Z"/><path fill="#34A853" d="M12 23c2.9 0 5.4-1 7.2-2.6l-3.6-2.7c-1 .7-2.3 1-3.6 1-2.8 0-5.1-1.9-6-4.4H2.3v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M6 14.3a6.6 6.6 0 0 1 0-4.2V7.3H2.3a11 11 0 0 0 0 9.8L6 14.3Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .5 4.1 1.6l3.1-3.1A11 11 0 0 0 2.3 7.3L6 10.1c.9-2.6 3.2-4.7 6-4.7Z"/></svg>
-            Continue with Google
-          </Button>
+
+
           <p className="mt-8 text-center text-sm text-ink-soft">
             New here?{" "}
             <button onClick={onRegister} className="font-semibold text-coral hover:underline">Create an account</button>
@@ -142,11 +132,7 @@ export function Register({ onDone, onLogin }: { onDone: () => void; onLogin: () 
       await api.register(payload);
       onDone();
     } catch (err) {
-      if (isNetworkError(err)) {
-        onDone();
-      } else {
-        setError(err instanceof Error ? err.message : "Could not create account.");
-      }
+      setError(err instanceof Error ? err.message : "Could not create account.");
     } finally {
       setBusy(false);
     }

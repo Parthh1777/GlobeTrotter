@@ -24,7 +24,7 @@ export const regions: City[] = [
   { name: "Kyoto", country: "Japan", region: "Asia", costIndex: 3, image: img("1493976040374-85c8e12f0c0e") },
   { name: "Lisbon", country: "Portugal", region: "Europe", costIndex: 2, image: img("1585208798174-6cedd86e019a") },
   { name: "Marrakech", country: "Morocco", region: "Africa", costIndex: 2, image: img("1597212618440-806262de4f6b") },
-  { name: "Reykjavík", country: "Iceland", region: "Europe", costIndex: 4, image: img("1504284769763-79b32d1d3a5b") },
+  { name: "Reykjavík", country: "Iceland", region: "Europe", costIndex: 4, image: img("1517411032315-54ef2cb783bb") },
   { name: "Oaxaca", country: "Mexico", region: "Americas", costIndex: 1, image: img("1518105779142-d975f22f1b0a") },
 ];
 
@@ -33,7 +33,7 @@ export const suggestions: City[] = [
   { name: "Bali", country: "Indonesia", region: "Asia", costIndex: 2, image: img("1537996194471-e657df975ab4") },
   { name: "Cape Town", country: "South Africa", region: "Africa", costIndex: 2, image: img("1580060839134-75a5edca2e99") },
   { name: "Queenstown", country: "New Zealand", region: "Oceania", costIndex: 4, image: img("1589802829985-817e51171b92") },
-  { name: "Hanoi", country: "Vietnam", region: "Asia", costIndex: 1, image: img("1509923468220-c9c5e2f6c1f9") },
+  { name: "Hanoi", country: "Vietnam", region: "Asia", costIndex: 1, image: img("1555939594-58d7cb561ad1") },
   { name: "Cusco", country: "Peru", region: "Americas", costIndex: 2, image: img("1526392060635-9d6019884377") },
 ];
 

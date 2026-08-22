@@ -31,7 +31,7 @@ export default function App() {
   }
 
   return (
-    <Shell route={route} onNavigate={go} onLogout={() => { logout(); setScreen("login"); }}>
+    <Shell route={route} onNavigate={go} onLogout={() => { logout(); setScreen("login"); }} onGoToLanding={() => setScreen("landing")}>
       {route === "dashboard" && <Dashboard onCreate={() => go("create")} onOpenTrip={() => go("itinerary")} />}
       {route === "create" && <CreateTrip onContinue={() => go("itinerary")} />}
       {route === "itinerary" && <Itinerary />}
