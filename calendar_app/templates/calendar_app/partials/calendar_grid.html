@@ -1,0 +1,116 @@
+<div class="space-y-6" x-data="{ selectedDay: null, selectedDayData: null }">
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-extrabold text-white tracking-tight flex items-center gap-3">
+            <i class="fa-solid fa-calendar-days text-indigo-400"></i> {{ month_name }} {{ year }}
+        </h2>
+
+        <div class="flex items-center space-x-2">
+            <a hx-get="{% url 'calendar_app:month_view_date' prev_year prev_month %}" hx-target="#calendar-grid-container" class="p-2.5 rounded-xl glass-card text-slate-300 hover:text-white hover:border-indigo-500/50 transition-colors cursor-pointer" title="Previous Month">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+            </a>
+            <a hx-get="{% url 'calendar_app:month_view' %}" hx-target="#calendar-grid-container" class="px-4 py-2 rounded-xl glass-card text-xs font-semibold text-indigo-300 hover:text-white hover:border-indigo-500/50 transition-colors cursor-pointer">
+                Today
+            </a>
+            <a hx-get="{% url 'calendar_app:month_view_date' next_year next_month %}" hx-target="#calendar-grid-container" class="p-2.5 rounded-xl glass-card text-slate-300 hover:text-white hover:border-indigo-500/50 transition-colors cursor-pointer" title="Next Month">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="glass-panel rounded-3xl border border-slate-800 overflow-hidden shadow-2xl">
+        <div class="grid grid-cols-7 border-b border-slate-800 bg-slate-900/60 text-center py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+        </div>
+
+        <div class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-800/60 bg-slate-950/40">
+            {% for week in calendar_matrix %}
+                {% for day_item in week %}
+                    <div @click="selectedDay = '{{ day_item.date|date:'Y-m-d' }}'; selectedDayData = { date: '{{ day_item.date|date:'F d, Y' }}', trips: [ {% for t in day_item.trips %}{ name: '{{ t.name|escapejs }}' },{% endfor %} ], stops: [ {% for s in day_item.stops %}{ city: '{{ s.city_name|escapejs }}', trip: '{{ s.trip.name|escapejs }}' },{% endfor %} ] }" 
+                         class="min-h-[100px] p-2 flex flex-col justify-between transition-all duration-200 cursor-pointer hover:bg-indigo-600/10 relative group {% if not day_item.is_current_month %}bg-slate-950/80 opacity-40{% else %}bg-slate-900/40{% endif %} {% if day_item.is_today %}ring-2 ring-indigo-500/60 inset-0 z-10 bg-indigo-950/20{% endif %}">
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold rounded-lg w-6 h-6 flex items-center justify-center {% if day_item.is_today %}bg-indigo-600 text-white shadow-md shadow-indigo-600/40{% else %}text-slate-300 group-hover:text-white{% endif %}">
+                                {{ day_item.date.day }}
+                            </span>
+                            {% if day_item.trips|length > 0 or day_item.stops|length > 0 %}
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            {% endif %}
+                        </div>
+
+                        <div class="space-y-1 mt-1">
+                            {% for trip in day_item.trips %}
+                                <div class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 truncate">
+                                    <i class="fa-solid fa-plane-departure text-[9px] mr-1"></i>{{ trip.name }}
+                                </div>
+                            {% endfor %}
+
+                            {% for stop in day_item.stops %}
+                                <div class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 truncate">
+                                    <i class="fa-solid fa-location-dot text-[9px] mr-1"></i>{{ stop.city_name }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div x-show="selectedDay" x-cloak x-transition class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div @click.away="selectedDay = null" class="glass-panel max-w-md w-full rounded-3xl p-6 border border-slate-800 space-y-4 shadow-2xl relative">
+            <button @click="selectedDay = null" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="space-y-1">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-day text-indigo-400"></i> Event Details
+                </h3>
+                <p class="text-xs font-semibold text-indigo-300" x-text="selectedDayData ? selectedDayData.date : ''"></p>
+            </div>
+
+            <div class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                <template x-if="selectedDayData && selectedDayData.trips.length > 0">
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Trips Active</h4>
+                        <template x-for="t in selectedDayData.trips">
+                            <div class="glass-card rounded-xl p-3 border border-indigo-500/30 flex items-center space-x-2 text-xs font-semibold text-indigo-300">
+                                <i class="fa-solid fa-plane"></i>
+                                <span x-text="t.name"></span>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template x-if="selectedDayData && selectedDayData.stops.length > 0">
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">City Stops</h4>
+                        <template x-for="s in selectedDayData.stops">
+                            <div class="glass-card rounded-xl p-3 border border-emerald-500/30 flex items-center justify-between text-xs text-emerald-300 font-medium">
+                                <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-location-dot"></i> <span x-text="s.city"></span></span>
+                                <span class="text-[10px] text-slate-400" x-text="s.trip"></span>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template x-if="selectedDayData && selectedDayData.trips.length === 0 && selectedDayData.stops.length === 0">
+                    <div class="text-center py-6 text-xs text-slate-400">
+                        <i class="fa-solid fa-calendar-xmark text-2xl text-slate-600 block mb-2"></i>
+                        No trips or stops scheduled for this day.
+                    </div>
+                </template>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button @click="selectedDay = null" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:bg-slate-700">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
